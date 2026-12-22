@@ -1,0 +1,13 @@
+{{define "content"}}
+<h1>{{if .D.New}}Add shift plan{{else}}Edit shift plan{{end}}</h1>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}<div class="form-grid">
+{{input .D.F "name" "Name" "text" "required" "maxlength=40" "autofocus"}}
+{{choose .D.F "line_id" "Line (empty = all lines)" .D.Lines}}
+{{input .D.F "start" "Start" "time" "required"}}
+{{input .D.F "end" "End (earlier than the start = next day)" "time" "required"}}</div>
+<fieldset><legend>Starts on</legend><div class="days">{{range .D.Days}}<label class="check"><input type="checkbox" name="{{.Key}}" value="on"{{if .On}} checked{{end}}> {{.Label}}</label>{{end}}</div></fieldset>
+{{textarea .D.F "breaks" "Breaks, one on each line: start, minutes, name" "placeholder=09:00 15 Coffee"}}
+{{checkbox .D.F "auto" "Open the shift by itself with the last product of the line"}}
+{{if not .D.New}}{{checkbox .D.F "active" "Active"}}{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="/plans">Cancel</a></div></form>
+{{end}}

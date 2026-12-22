@@ -1,0 +1,10 @@
+{{define "content"}}
+<div class="page-head"><h1>Shifts</h1><div class="actions">{{if can $ "operator"}}<a class="button" href="/shifts/new">Open a shift</a>{{end}}<a class="button ghost" href="{{.D.Export}}">Export CSV</a></div></div>
+<form method="get" class="filters">
+<input type="search" name="q" value="{{.D.Q}}" placeholder="Shift, order, product, leader" aria-label="Search">
+<select name="line" aria-label="Line"><option value="">All lines</option>{{range .D.Lines}}<option value="{{.Value}}"{{if eq .Value $.D.Line}} selected{{end}}>{{.Label}}</option>{{end}}</select>
+<select name="state" aria-label="State"><option value="">Any state</option>{{range .D.States}}<option value="{{.Value}}"{{if eq .Value $.D.State}} selected{{end}}>{{.Label}}</option>{{end}}</select>
+<button type="submit">Filter</button></form>
+{{template "shiftrows" .D.Rows}}
+{{pager .D.Pager}}
+{{end}}

@@ -1,0 +1,17 @@
+{{define "content"}}
+{{$sh := .D.Shift}}{{$s := .D.Status}}
+<div class="page-head"><h1>Count, {{.D.Line.Code}}</h1><a class="button ghost" href="/shifts/{{$sh.ID}}">Shift</a></div>
+<div class="count-top sig-{{$s.Signal}}"><div><span>Target</span><b>{{$s.Target}}</b></div><div><span>Actual</span><b>{{$s.Good}}</b></div><div><span>Difference</span><b>{{template "diff" $s.Diff}}</b></div></div>
+<p>{{$s.Job.Label}} {{$s.Job.Name}}</p>
+{{if $sh.Closed}}<p class="flash">This shift is signed off.</p>{{else}}
+<div class="pads">
+{{range $n := .D.Pads}}<form method="post" action="/shifts/{{$sh.ID}}/count">{{csrf $}}<input type="hidden" name="good" value="{{$n}}"><button class="pad" type="submit">+{{$n}}<small>good</small></button></form>{{end}}
+<form method="post" action="/shifts/{{$sh.ID}}/count">{{csrf $}}<input type="hidden" name="scrap" value="1"><button class="pad danger" type="submit">+1<small>scrap</small></button></form>
+</div>
+<form method="post" action="/shifts/{{$sh.ID}}/count" class="card"><h2>Another number or an earlier time</h2>{{csrf $}}<div class="form-grid">
+<div class="field"><label for="g">Good</label><input id="g" name="good" type="number" min="0"></div>
+<div class="field"><label for="x">Scrap</label><input id="x" name="scrap" type="number" min="0"></div>
+<div class="field"><label for="a">Time (empty = now)</label><input id="a" name="at" type="datetime-local"></div>
+<div class="field"><label for="n">Note</label><input id="n" name="note" maxlength="200"></div></div><button type="submit">Count</button></form>
+<p class="hint">Do not count by hand what the machine counter already sends. A shift leader can correct a typing error.</p>{{end}}
+{{end}}

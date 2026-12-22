@@ -1,0 +1,50 @@
+{{define "content"}}
+{{$sh := .D.Shift}}{{$s := .D.Status}}{{$open := not $sh.Closed}}
+<div class="page-head"><h1>{{$sh.Number}} {{$sh.Name}}, {{.D.Line.Code}}</h1><div class="actions">
+{{if and $open (can $ "operator")}}<a class="button" href="/shifts/{{$sh.ID}}/count">Count pieces</a>{{if not $sh.Folded}}<a class="button ghost" href="/shifts/{{$sh.ID}}/job">Change product</a>{{end}}{{end}}
+{{if and $open (can $ "supervisor")}}<a class="button ghost" href="/shifts/{{$sh.ID}}/edit">Change shift</a>{{end}}
+<a class="button ghost" href="/display/{{.D.Line.ID}}">Screen</a><a class="button ghost" href="/shifts/{{$sh.ID}}/hours.csv">Export CSV</a><button type="button" class="ghost" data-print>Print</button></div></div>
+<p>{{datetime $sh.Start}} to {{datetime $sh.End}} · {{if $sh.Closed}}{{badge "good" $sh.StateText}}{{else}}{{badge "info" $sh.StateText}} {{template "signal" $s.Signal}}{{end}}{{if $sh.Leader}} · {{$sh.Leader}}{{end}}{{if $sh.Crew}} · {{$sh.Crew}} people{{end}}</p>
+{{if $sh.Closed}}<p class="flash ok">Signed off by {{$sh.SignBy}} on {{datetime $sh.SignAt}}{{if $sh.SignOff}}: {{$sh.SignOff}}{{end}}</p>{{end}}
+<div class="stats">
+<div class="stat"><strong>{{$s.Target}}</strong><span>Target{{if $open}} now{{end}}</span></div>
+<div class="stat"><strong>{{$s.Good}}</strong><span>Good pieces</span></div>
+<div class="stat"><strong>{{template "diff" $s.Diff}}</strong><span>Difference{{if $s.HasPct}}, {{pct $s.Pct}} of target{{end}}</span></div>
+<div class="stat"><strong>{{$s.Scrap}}</strong><span>Scrap</span></div>
+{{if $sh.Running $s.At}}<div class="stat"><strong>{{$s.Forecast}} of {{$s.Planned}}</strong><span>Expected at the end of the shift</span></div>
+{{if $s.HasNeed}}<div class="stat"><strong>{{num $s.Needed}}</strong><span>Pieces an hour needed to reach the plan; now {{num $s.Pace}}</span></div>{{end}}{{end}}
+{{if .D.Order.Has}}<div class="stat"><strong>{{.D.Order.Done}} of {{.D.Order.Want}}</strong><span>Order {{.D.Order.Order}}, {{pct .D.Order.Pct}}{{if and .D.Order.Left .D.Order.HasH}}, about {{num .D.Order.Hours}} working hours left{{end}}</span></div>{{end}}
+</div>
+<h2>Hour by hour</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Hour</th><th class="num">Target</th><th class="num">Good</th><th class="num">Scrap</th><th class="num">Target so far</th><th class="num">Good so far</th><th class="num">Difference so far</th><th class="num">Percent</th><th>Missed pieces and reasons</th></tr></thead>
+<tbody>{{range .D.Hours}}<tr class="{{.State}}{{if .NeedsReason}} open-hour{{end}}"><td>{{printf "%.5s" (clock .From)}}–{{printf "%.5s" (clock .To)}}{{if .Pauses}}<br><span class="hint">{{.Pauses}}</span>{{end}}</td>
+<td class="num">{{.Target}}</td>{{if eq .State "future"}}<td colspan="7" class="hint">planned</td>{{else}}<td class="num">{{.Good}}</td><td class="num">{{.Scrap}}</td><td class="num">{{.CumTarget}}</td><td class="num">{{.CumGood}}</td><td class="num">{{template "diff" .CumDiff}}</td><td class="num">{{if .HasPct}}{{pct .Pct}}{{else}}–{{end}}</td>
+<td>{{range .Losses}}<div class="loss"><strong>{{.Loss.Pieces}}</strong> {{.Reason.Name}}{{if .Loss.Note}}: {{.Loss.Note}}{{end}}{{if .Loss.Action}} <span class="hint">Action: {{.Loss.Action}}</span>{{end}}{{if and $open (can $ "operator")}} <form method="post" action="/losses/{{.Loss.ID}}/delete" data-confirm="Remove this reason?">{{csrf $}}<button class="small ghost" type="submit">Remove</button></form>{{end}}</div>{{end}}
+{{if .NeedsReason}}<span class="minus">{{.Open}} without a reason</span>{{else if .Open}}<span class="hint">{{.Open}} missed</span>{{end}}</td>{{end}}</tr>{{end}}</tbody></table></div>
+<p class="hint">Hour target = target at the end of the hour − target at its start, so the hours add up to the shift. Missed = target − good in that hour. Pieces made up later do not cancel a missed hour.</p>
+{{if and $open (can $ "operator") .D.Hours2}}
+<form method="post" action="/shifts/{{$sh.ID}}/loss" class="card"><h2>Explain missed pieces</h2>{{csrf $}}
+{{if .D.Reasons}}<div class="form-grid">{{choose .D.F "hour" "Hour" .D.Hours2 "required"}}{{choose .D.F "reason_id" "Reason" .D.Reasons "required"}}{{input .D.F "pieces" "Pieces" "number" "required" "min=1"}}{{input .D.F "note" "What happened" "text" "maxlength=200"}}{{input .D.F "action" "Action" "text" "maxlength=200"}}</div><button type="submit">Record reason</button>
+{{else}}<p class="hint">A shift leader must add loss reasons first.</p>{{end}}</form>{{end}}
+<h2>Products in this shift</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Product</th><th>Order</th><th>From</th><th class="num">Changeover</th><th class="num">Seconds a piece</th><th class="num">Target</th><th class="num">Good</th><th class="num">Scrap</th><th></th></tr></thead>
+<tbody>{{range .D.Jobs}}<tr><td>{{.Job.Code}} {{.Job.Name}}</td><td>{{.Job.Order}}{{if .Job.Quantity}} ({{.Job.Quantity}}){{end}}</td><td>{{datetime .Job.Start}}</td><td class="num">{{.Job.Setup}} min</td><td class="num">{{num .Job.Cycle}}</td><td class="num">{{.Target}}</td><td class="num">{{.Good}}</td><td class="num">{{.Scrap}}</td><td>{{if and $open (can $ "supervisor")}}<a href="/jobs/{{.Job.ID}}/edit">Correct</a>{{end}}</td></tr>{{end}}</tbody></table></div>
+<div class="grid two">
+<section class="card"><h2>Planned pauses</h2>
+{{if $sh.Pauses}}<ul class="plain">{{range $i, $p := $sh.Pauses}}<li>{{printf "%.5s" (clock $p.From)}}–{{printf "%.5s" (clock $p.To)}} {{$p.Name}}{{if $p.Extra}} <span class="hint">added by {{$p.By}}</span>{{if and $open (can $ "supervisor")}} <form method="post" action="/shifts/{{$sh.ID}}/pause/remove" data-confirm="Remove this pause? The target rises again.">{{csrf $}}<input type="hidden" name="index" value="{{$i}}"><button class="small ghost" type="submit">Remove</button></form>{{end}}{{end}}</li>{{end}}</ul>{{else}}<p class="hint">None.</p>{{end}}
+{{if and $open (can $ "supervisor")}}<details><summary>Add a planned pause</summary><form method="post" action="/shifts/{{$sh.ID}}/pause">{{csrf $}}{{input .D.F "from" "Start" "datetime-local" "required"}}{{input .D.F "minutes" "Minutes" "number" "required" "min=1" "max=480"}}{{input .D.F "name" "Name" "text" "required" "maxlength=40"}}<button type="submit">Add pause</button></form><p class="hint">For meetings and planned maintenance only. Leave a breakdown out, so that the missed pieces stay visible.</p></details>{{end}}</section>
+<section class="card"><h2>Last counts</h2>
+{{if .D.Entries}}<ul class="plain">{{range .D.Entries}}<li>{{clock .LastAt}} <strong>{{.Good}}</strong> good{{if .Scrap}}, {{.Scrap}} scrap{{end}} <span class="hint">{{.Source}}, {{.By}}{{if .Note}}: {{.Note}}{{end}}</span></li>{{end}}</ul>{{else}}<p class="hint">Nothing counted yet.</p>{{end}}
+{{if and $open (can $ "supervisor")}}<details><summary>Correct a count</summary><form method="post" action="/shifts/{{$sh.ID}}/correct">{{csrf $}}{{input .D.F "good" "Good pieces, for example -4" "number"}}{{input .D.F "scrap" "Scrap, for example 4" "number"}}{{input .D.F "at" "Time" "datetime-local" "required"}}{{input .D.F "reason" "Reason" "text" "required" "maxlength=200"}}<button type="submit">Correct</button></form></details>{{end}}</section>
+</div>
+{{if can $ "supervisor"}}
+{{if $open}}
+<div class="grid two">
+<form method="post" action="/shifts/{{$sh.ID}}/signoff" class="card"><h2>Sign off</h2>{{csrf $}}{{if .D.Open}}<p class="minus">{{.D.Open}} hours still need a reason.</p>{{end}}<div class="field"><label for="so-note">Note for the record</label><input id="so-note" name="note" maxlength="500"></div><button type="submit">Sign off shift</button><p class="hint">After sign-off the counts are frozen and summed up by hour.</p></form>
+{{if not $sh.Folded}}<form method="post" action="/shifts/{{$sh.ID}}/delete" class="card" data-confirm="Delete this shift?"><h2>Opened by mistake</h2>{{csrf $}}<div class="field"><label for="del">Type {{$sh.Number}}</label><input id="del" name="confirm" required></div><button class="danger" type="submit">Delete shift</button><p class="hint">Counts stay on the line and move to the next shift that covers their time.</p></form>{{end}}</div>
+{{else}}<form method="post" action="/shifts/{{$sh.ID}}/reopen" class="card narrow left"><h2>Reopen</h2>{{csrf $}}<div class="field"><label for="re">Reason</label><input id="re" name="reason" required maxlength="200"></div><button class="ghost" type="submit">Reopen shift</button></form>{{end}}{{end}}
+<h2>History</h2>
+{{template "history" .D.History}}
+{{end}}

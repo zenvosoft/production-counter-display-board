@@ -1,0 +1,27 @@
+{{define "content"}}
+{{$l := .D.Line}}
+<div class="page-head"><h1>{{$l.Label}}</h1><div class="actions">{{if and $l.Active (can $ "operator")}}<a class="button" href="/shifts/new?line={{$l.ID}}">Open a shift</a>{{end}}<a class="button ghost" href="/display/{{$l.ID}}">Screen</a>{{if can $ "supervisor"}}<a class="button ghost" href="/lines/{{$l.ID}}/edit">Edit</a>{{end}}</div></div>
+<div class="grid two">
+<section class="card"><h2>Counter</h2><dl class="facts">
+<dt>Area</dt><dd>{{if $l.Area}}{{$l.Area}}{{else}}–{{end}}</dd>
+<dt>Pieces per pulse</dt><dd>{{$l.PerPulse}}</dd>
+<dt>Counter range</dt><dd>{{if $l.Rollover}}0 to {{$l.Rollover}}, then 0 again{{else}}not set: a lower reading counts as a reset{{end}}</dd>
+<dt>Largest step</dt><dd>{{$l.MaxJump}}</dd>
+<dt>Last reading</dt><dd>{{if $l.LastTotalAt.IsZero}}none{{else}}{{$l.LastTotal}}, {{datetime $l.LastTotalAt}}{{end}}</dd>
+<dt>State</dt><dd>{{if $l.Active}}Active{{else}}Not active{{end}}</dd></dl>
+{{if and (can $ "supervisor") (not $l.LastTotalAt.IsZero)}}<form method="post" action="/lines/{{$l.ID}}/counter" data-confirm="Take the next reading as a new start value? The step up to it is not counted.">{{csrf $}}<button class="ghost" type="submit">Take a new start value</button></form>{{end}}</section>
+{{if can $ "operator"}}<section class="card"><h2>Message on the display</h2>
+{{if $l.Message}}<p class="note {{$l.MessageKind}}">{{$l.Message}} <span class="hint">{{$l.MessageBy}}{{if not $l.MessageUntil.IsZero}}, until {{datetime $l.MessageUntil}}{{end}}</span></p>{{end}}
+<form method="post" action="/lines/{{$l.ID}}/message">{{csrf $}}
+<div class="field"><label for="m">Message (empty = clear)</label><input id="m" name="message" maxlength="120"></div>
+<div class="field"><label for="k">Kind</label><select id="k" name="kind"><option value="info">Information</option><option value="warn">Warning</option></select></div>
+<div class="field"><label for="u">Show until (optional)</label><input id="u" name="until" type="datetime-local"></div>
+<button type="submit">Set message</button></form></section>{{end}}
+</div>
+{{if or .D.Loose .D.LooseNo}}<section class="card warn-card"><h2>Counted outside a shift</h2><p><strong>{{.D.Loose}} good, {{.D.LooseNo}} scrap</strong>, last on {{datetime .D.LooseAt}}. Open a shift that covers the time to take them over.</p>
+{{if can $ "supervisor"}}<form method="post" action="/lines/{{$l.ID}}/discard" class="inline" data-confirm="Discard these counts for good?">{{csrf $}}<div class="field"><label for="dr">Reason</label><input id="dr" name="reason" required maxlength="200"></div><button class="danger" type="submit">Discard</button></form>{{end}}</section>{{end}}
+<h2>Last shifts</h2>
+{{template "shiftrows" .D.Shifts}}
+<h2>History</h2>
+{{template "history" .D.History}}
+{{end}}

@@ -1,0 +1,25 @@
+{{define "content"}}
+{{$r := .D.R}}{{$s := $r.Status}}
+<div class="tv sig-{{$s.Signal}}" id="tv" data-refresh="5">
+<header><strong>{{$r.Line.Label}}</strong><span>{{if $r.HasShift}}{{$r.Shift.Name}}{{if $r.Shift.Leader}}, {{$r.Shift.Leader}}{{end}}{{end}}</span><span class="tv-clock">{{clock .D.At}}</span></header>
+{{if $r.Message}}<p class="tv-message {{$r.Line.MessageKind}}">{{$r.Message}}</p>{{end}}
+<p class="tv-signal">{{$s.SignalText}}{{if eq $s.Signal "break"}}: {{$s.Pause.Name}} until {{clock $s.Pause.To}}{{else if eq $s.Signal "stopped"}}: no piece for {{dur $s.Silent}}{{end}}</p>
+{{if $r.HasShift}}
+<div class="tv-main size-{{$s.Size}}">
+<div><span>Target</span><b>{{$s.Target}}</b></div>
+<div><span>Actual</span><b>{{$s.Good}}</b></div>
+<div><span>Difference</span><b class="{{if lt $s.Diff 0}}minus{{else}}plus{{end}}">{{printf "%+d" $s.Diff}}</b></div>
+</div>
+<div class="tv-facts">
+<div><span>Percent of target</span><b>{{if $s.HasPct}}{{pct $s.Pct}}{{else}}–{{end}}</b></div>
+<div><span>End of shift</span><b>{{$s.Forecast}} of {{$s.Planned}}</b></div>
+<div><span>This hour</span><b>{{$r.Hour.Good}} of {{$r.Hour.Target}}</b></div>
+<div><span>Scrap</span><b>{{$s.Scrap}}</b></div>
+{{if $r.Order.Has}}<div><span>Order {{$r.Order.Order}}</span><b>{{$r.Order.Done}} of {{$r.Order.Want}}</b></div>{{end}}
+</div>
+<p class="tv-job">{{$s.Job.Label}} {{$s.Job.Name}}</p>
+<div class="tv-hours">{{range $r.Hours}}<div class="{{.State}} h-{{.Signal}}"><span>{{printf "%.5s" (clock .From)}}</span><b>{{if eq .State "future"}}–{{else}}{{.Good}}/{{.Target}}{{end}}</b></div>{{end}}</div>
+{{else}}<p class="tv-empty">No open shift</p>{{end}}
+<footer><a href="/dashboard">Leave the screen view</a></footer>
+</div>
+{{end}}

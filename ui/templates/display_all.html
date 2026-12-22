@@ -1,0 +1,12 @@
+{{define "content"}}
+<div class="tv" id="tv" data-refresh="5">
+<header><strong>{{if .D.Organisation}}{{.D.Organisation}}{{else}}Production now{{end}}</strong><span>{{.D.Good}} of {{.D.Target}} pieces</span><span class="tv-clock">{{clock .D.At}}</span></header>
+<table class="tv-table">
+<thead><tr><th>Line</th><th>Product</th><th>Target</th><th>Actual</th><th>Difference</th><th>Percent</th><th>State</th></tr></thead>
+<tbody>{{range .D.Rows}}<tr class="sig-{{.Status.Signal}}"><td><a href="/display/{{.Line.ID}}">{{.Line.Code}}</a></td>
+{{if .HasShift}}<td>{{.Status.Job.Code}}</td><td>{{.Status.Target}}</td><td>{{.Status.Good}}</td><td>{{template "diff" .Status.Diff}}</td><td>{{if .Status.HasPct}}{{pct .Status.Pct}}{{else}}–{{end}}</td>{{else}}<td colspan="5"></td>{{end}}
+<td class="cell-signal">{{.Status.SignalText}}{{if .Message}}<small>{{.Message}}</small>{{end}}</td></tr>
+{{else}}<tr><td colspan="7">No active lines.</td></tr>{{end}}</tbody></table>
+<footer><a href="/dashboard">Leave the screen view</a></footer>
+</div>
+{{end}}

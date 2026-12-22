@@ -1,0 +1,8 @@
+{{define "content"}}
+<h1>{{if .D.New}}Add reason{{else}}Edit reason{{end}}</h1>
+<form method="post" class="card narrow left">{{csrf $}}{{formerror .D.F}}
+{{input .D.F "code" "Code" "text" "required" "maxlength=20" "autofocus"}}
+{{input .D.F "name" "Name" "text" "required" "maxlength=80"}}
+{{if not .D.New}}{{checkbox .D.F "active" "Active"}}{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="/reasons">Cancel</a></div></form>
+{{end}}

@@ -1,0 +1,17 @@
+{{define "signal"}}{{if eq . "green"}}{{badge "good" "On target"}}{{else if eq . "yellow"}}{{badge "warn" "Slightly behind"}}{{else if eq . "red"}}{{badge "bad" "Behind"}}{{else if eq . "stopped"}}{{badge "bad" "Stopped"}}{{else if eq . "break"}}{{badge "info" "Planned pause"}}{{else if eq . "start"}}{{badge "info" "Starting"}}{{else}}{{badge "muted" "No shift"}}{{end}}{{end}}
+
+{{define "diff"}}<span class="{{if lt . 0}}minus{{else}}plus{{end}}">{{printf "%+d" .}}</span>{{end}}
+
+{{define "history"}}
+<div class="table-wrap"><table>
+<thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead>
+<tbody>{{range .}}<tr><td>{{datetime .CreatedAt}}</td><td>{{.Actor}}</td><td>{{.Action}}</td><td>{{.Detail}}</td></tr>
+{{else}}<tr><td colspan="4" class="empty">No history.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+
+{{define "shiftrows"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Shift</th><th>Line</th><th>Start</th><th>Jobs</th><th class="num">Target</th><th class="num">Good</th><th class="num">Scrap</th><th class="num">Difference</th><th class="num">Percent</th><th>State</th></tr></thead>
+<tbody>{{range .}}<tr><td><a href="/shifts/{{.Shift.ID}}">{{.Shift.Number}}</a> {{.Shift.Name}}</td><td>{{.Line.Code}}</td><td>{{datetime .Shift.Start}}</td><td>{{.Jobs}}</td><td class="num">{{.Target}}</td><td class="num">{{.Good}}</td><td class="num">{{.Scrap}}</td><td class="num">{{template "diff" .Diff}}</td><td class="num">{{if .HasPct}}{{pct .Pct}}{{else}}–{{end}}</td><td>{{if .Shift.Closed}}{{badge "good" .Shift.StateText}}{{else}}{{badge "info" .Shift.StateText}}{{end}}</td></tr>
+{{else}}<tr><td colspan="10" class="empty">No shifts found.</td></tr>{{end}}</tbody></table></div>
+{{end}}

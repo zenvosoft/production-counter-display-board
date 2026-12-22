@@ -1,0 +1,14 @@
+{{define "content"}}
+<h1>{{if .D.New}}Add line{{else}}Edit line{{end}}</h1>
+<form method="post" class="card narrow left">{{csrf $}}{{formerror .D.F}}
+{{input .D.F "code" "Code" "text" "required" "maxlength=20" "autofocus"}}
+{{input .D.F "name" "Name" "text" "maxlength=60"}}
+{{input .D.F "area" "Area" "text" "maxlength=40"}}
+{{input .D.F "per_pulse" "Pieces for one pulse" "number" "required" "min=1"}}
+<p class="hint">Use 4 for a tool that makes 4 pieces in one stroke.</p>
+{{input .D.F "rollover" "Counter range (empty = the counter does not roll over)" "number" "min=2"}}
+<p class="hint">65536 for a 16-bit counter that goes from 65535 back to 0.</p>
+{{input .D.F "max_jump" "Largest believable step between two readings" "number" "required" "min=1"}}
+{{if not .D.New}}{{checkbox .D.F "active" "Active"}}{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="/lines">Cancel</a></div></form>
+{{end}}

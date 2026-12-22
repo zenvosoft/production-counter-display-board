@@ -1,0 +1,27 @@
+{{define "content"}}
+<div class="page-head"><h1>Board</h1><div class="actions">{{if can $ "operator"}}<a class="button" href="/shifts/new">Open a shift</a>{{end}}<a class="button ghost" href="/display">All lines on a screen</a></div></div>
+<div id="board" data-refresh="10">
+<div class="stats">
+<div class="stat"><strong>{{.D.Running}} of {{len .D.Rows}}</strong><span>Lines running</span></div>
+<div class="stat{{if .D.Stopped}} bad{{end}}"><strong>{{.D.Stopped}}</strong><span>Stopped without a planned pause</span></div>
+<div class="stat{{if .D.Behind}} warn{{end}}"><strong>{{.D.Behind}}</strong><span>Behind target</span></div>
+<div class="stat"><strong>{{.D.Good}} / {{.D.Target}}</strong><span>Good pieces / target now</span></div>
+<div class="stat{{if .D.Waiting}} warn{{end}}"><strong>{{.D.Waiting}}</strong><span>Shifts to sign off</span></div>
+</div>
+<div class="lines">
+{{range .D.Rows}}{{$s := .Status}}
+<article class="line sig-{{$s.Signal}}">
+<header><a href="/lines/{{.Line.ID}}"><strong>{{.Line.Code}}</strong> {{.Line.Name}}</a>{{template "signal" $s.Signal}}</header>
+{{if .Message}}<p class="note {{.Line.MessageKind}}">{{.Message}}</p>{{end}}
+{{if .HasShift}}
+<div class="triple"><div><b>{{$s.Target}}</b><span>Target now</span></div><div><b>{{$s.Good}}</b><span>Actual</span></div><div><b>{{template "diff" $s.Diff}}</b><span>Difference</span></div></div>
+<p>{{$s.Job.Label}}{{if $s.HasPct}}, {{pct $s.Pct}} of target{{end}}</p>
+{{if eq $s.Signal "break"}}<p class="hint">{{$s.Pause.Name}} until {{clock $s.Pause.To}}</p>{{else if eq $s.Signal "stopped"}}<p class="minus">No piece for {{dur $s.Silent}} of working time</p>{{else}}<p class="hint">Last piece {{ago $s.LastAt}}</p>{{end}}
+<p class="links"><a href="/shifts/{{.Shift.ID}}">{{.Shift.Name}}</a> · {{.Shift.StateText}} · <a href="/display/{{.Line.ID}}">Screen</a>{{if can $ "operator"}} · <a href="/shifts/{{.Shift.ID}}/count">Count</a>{{end}}</p>
+{{else}}<p class="empty">No open shift.</p>
+<p class="links"><a href="/display/{{.Line.ID}}">Screen</a>{{if can $ "operator"}} · <a href="/shifts/new?line={{.Line.ID}}">Open a shift</a>{{end}}</p>{{end}}
+</article>
+{{else}}<p class="empty">No lines yet. {{if can $ "supervisor"}}<a href="/lines/new">Add the first line</a>, then a product with its planned time.{{else}}A shift leader must add them.{{end}}</p>{{end}}
+</div></div>
+<p class="hint">Target now = worked time since the start of the shift, without planned pauses and changeovers, ÷ planned seconds for one piece, rounded down. Percent = good ÷ target × 100. Scrap is not counted as good.</p>
+{{end}}

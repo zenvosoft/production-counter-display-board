@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>Shift plans</h1><div class="actions"><a class="button" href="/plans/new">Add plan</a><form method="post" action="/plans/open">{{csrf $}}<button class="ghost" type="submit">Open due shifts now</button></form></div></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Name</th><th>Line</th><th>Time</th><th>Days</th><th>Breaks</th><th>Opens by itself</th><th>State</th><th></th></tr></thead>
+<tbody>{{range .D}}<tr><td>{{.Plan.Name}}</td><td>{{.Line}}</td><td>{{.Plan.Hours}}</td><td>{{.Plan.Days}}</td><td>{{range .Plan.Breaks}}<div>{{.Start}} {{.Name}}, {{.Minutes}} min</div>{{end}}</td><td>{{if .Plan.Auto}}Yes{{else}}No{{end}}</td><td>{{if .Plan.Active}}{{badge "good" "Active"}}{{else}}{{badge "muted" "Not active"}}{{end}}</td><td><a href="/plans/{{.Plan.ID}}/edit">Edit</a></td></tr>
+{{else}}<tr><td colspan="8" class="empty">No shift plans yet.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">An automatic plan opens its shift within 20 seconds of the start and continues the last product and order of the line. A line that has never had a shift must be opened by hand once.</p>
+{{end}}

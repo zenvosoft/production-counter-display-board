@@ -1,0 +1,11 @@
+{{define "content"}}
+<h1>Display rules</h1>
+<form method="post" class="card narrow left">{{csrf $}}{{formerror .D}}
+{{input .D "organisation" "Organisation, shown on the overview screen" "text" "maxlength=80"}}
+{{input .D "green_pct" "Green from this percent of target" "number" "required" "min=1" "max=200" "step=any"}}
+{{input .D "yellow_pct" "Yellow from this percent of target" "number" "required" "min=0" "max=200" "step=any"}}
+{{input .D "stop_factor" "Stopped after this many planned cycles without a piece" "number" "required" "min=1" "step=any"}}
+{{input .D "stop_seconds" "But not before this many seconds" "number" "required" "min=5"}}
+{{checkbox .D "explain" "A shift can be signed off only when every hour below the green limit is explained"}}
+<button type="submit">Save</button></form>
+{{end}}

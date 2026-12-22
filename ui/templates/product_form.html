@@ -1,0 +1,12 @@
+{{define "content"}}
+<h1>{{if .D.New}}Add product{{else}}Edit product{{end}}</h1>
+<form method="post" class="card narrow left">{{csrf $}}{{formerror .D.F}}
+{{input .D.F "code" "Code" "text" "required" "maxlength=30" "autofocus"}}
+{{input .D.F "name" "Name" "text" "maxlength=80"}}
+{{input .D.F "cycle" "Planned seconds for one good piece" "number" "min=0.01" "step=any"}}
+<p class="hint">Or, instead:</p>
+{{input .D.F "rate" "Planned pieces an hour" "number" "min=0.05" "step=any"}}
+{{if not .D.New}}{{checkbox .D.F "active" "Active"}}{{end}}
+<p class="hint">Plan with a rate that a trained crew can keep for a whole hour. The display is ignored if the target cannot be reached.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="/products">Cancel</a></div></form>
+{{end}}

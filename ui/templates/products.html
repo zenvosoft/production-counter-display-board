@@ -1,0 +1,10 @@
+{{define "content"}}
+<div class="page-head"><h1>Products and rates</h1>{{if can $ "supervisor"}}<a class="button" href="/products/new">Add product</a>{{end}}</div>
+<form method="get" class="filters"><input type="search" name="q" value="{{.D.Q}}" placeholder="Code or name" aria-label="Search"><button type="submit">Search</button></form>
+<div class="table-wrap"><table>
+<thead><tr><th>Code</th><th>Name</th><th class="num">Seconds a piece</th><th class="num">Pieces an hour</th><th>State</th><th></th></tr></thead>
+<tbody>{{range .D.Products}}<tr><td>{{.Code}}</td><td>{{.Name}}</td><td class="num">{{num .Cycle}}</td><td class="num">{{num .PerHour}}</td><td>{{if .Active}}{{badge "good" "Active"}}{{else}}{{badge "muted" "Not active"}}{{end}}</td><td>{{if can $ "supervisor"}}<a href="/products/{{.ID}}/edit">Edit</a>{{end}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">No products found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+<p class="hint">Pieces an hour = 3600 ÷ seconds for one piece.</p>
+{{end}}

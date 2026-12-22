@@ -1,0 +1,11 @@
+{{define "content"}}
+<h1>Change product, {{.D.Shift.Number}}</h1>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}<div class="form-grid">
+{{choose .D.F "product_id" "Product" .D.Products "required"}}
+{{input .D.F "start" "Start (empty = now)" "datetime-local"}}
+{{input .D.F "setup" "Planned changeover, minutes" "number" "min=0" "max=480"}}
+{{input .D.F "order" "Order" "text" "maxlength=40"}}
+{{input .D.F "quantity" "Order quantity (good pieces)" "number" "min=1"}}</div>
+<p class="hint">The changeover starts at this time. It has no target. If it takes longer than planned, the display shows the line falling behind. Pieces counted after the start belong to the new product.</p>
+<div class="actions"><button type="submit">Change product</button><a class="button ghost" href="/shifts/{{.D.Shift.ID}}">Cancel</a></div></form>
+{{end}}

@@ -1,0 +1,10 @@
+{{define "content"}}
+<h1>Correct {{.D.Job.Code}} in {{.D.Shift.Number}}</h1>
+<form method="post" class="card narrow left">{{csrf $}}{{formerror .D.F}}
+{{input .D.F "order" "Order" "text" "maxlength=40"}}
+{{input .D.F "quantity" "Order quantity (good pieces)" "number" "min=1"}}
+{{input .D.F "setup" "Planned changeover, minutes" "number" "min=0" "max=480"}}
+{{input .D.F "cycle" "Planned seconds for one piece" "number" "required" "min=0.01" "step=any"}}
+<p class="hint">This changes the target of this shift only, from the start of the job. The old values are kept in the history.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="/shifts/{{.D.Shift.ID}}">Cancel</a></div></form>
+{{end}}

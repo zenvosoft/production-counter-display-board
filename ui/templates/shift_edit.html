@@ -1,0 +1,10 @@
+{{define "content"}}
+<h1>Change {{.D.Shift.Number}}</h1>
+<form method="post" class="card narrow left">{{csrf $}}{{formerror .D.F}}
+{{input .D.F "name" "Name" "text" "required" "maxlength=40"}}
+{{input .D.F "leader" "Leader" "text" "maxlength=60"}}
+{{input .D.F "crew" "People" "number" "min=0"}}
+{{input .D.F "end" "End" "datetime-local" "required"}}
+<p class="hint">Move the end for overtime or an early finish. The start is {{datetime .D.Shift.Start}}. Counts after a new, earlier end stay on the line without a shift.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="/shifts/{{.D.Shift.ID}}">Cancel</a></div></form>
+{{end}}

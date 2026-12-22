@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>Lines</h1>{{if can $ "supervisor"}}<a class="button" href="/lines/new">Add line</a>{{end}}</div>
+<div class="table-wrap"><table>
+<thead><tr><th>Code</th><th>Name</th><th>Area</th><th class="num">Pieces per pulse</th><th class="num">Last counter reading</th><th>State</th><th></th></tr></thead>
+<tbody>{{range .D.Lines}}<tr><td><a href="/lines/{{.ID}}">{{.Code}}</a></td><td>{{.Name}}</td><td>{{.Area}}</td><td class="num">{{.PerPulse}}</td><td class="num">{{if .LastTotalAt.IsZero}}–{{else}}{{.LastTotal}}{{end}}</td><td>{{if .Active}}{{badge "good" "Active"}}{{else}}{{badge "muted" "Not active"}}{{end}}</td><td><a href="/display/{{.ID}}">Screen</a></td></tr>
+{{else}}<tr><td colspan="7" class="empty">No lines yet.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

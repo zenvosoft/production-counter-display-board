@@ -1,0 +1,25 @@
+{{define "groups"}}
+<div class="table-wrap"><table>
+<thead><tr><th>Name</th><th class="num">Shifts</th><th class="num">Target</th><th class="num">Good</th><th class="num">Difference</th><th class="num">Percent</th><th class="num">Scrap</th><th class="num">Scrap rate</th></tr></thead>
+<tbody>{{range .}}<tr><td>{{.Label}}</td><td class="num">{{.Shifts}}</td><td class="num">{{.Target}}</td><td class="num">{{.Good}}</td><td class="num">{{template "diff" .Diff}}</td><td class="num">{{if .Target}}{{pct .Pct}}{{else}}–{{end}}</td><td class="num">{{.Scrap}}</td><td class="num">{{pct .ScrapPct}}</td></tr>
+{{else}}<tr><td colspan="8" class="empty">No shifts in this period.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+{{define "content"}}
+{{$t := .D.R.Total}}
+<div class="page-head"><h1>Reports</h1><div class="actions">{{if .D.Export}}<a class="button ghost" href="{{.D.Export}}">Export shifts</a>{{end}}<button type="button" class="ghost" data-print>Print</button></div></div>
+<form method="get" class="filters">{{input .D.F "from" "From" "date" "required"}}{{input .D.F "to" "To" "date" "required"}}{{choose .D.F "line" "Line" .D.Lines}}<button type="submit">Show</button></form>
+{{formerror .D.F}}
+<div class="stats">
+<div class="stat"><strong>{{$t.Shifts}}</strong><span>Shifts</span></div>
+<div class="stat"><strong>{{if $t.Target}}{{pct $t.Pct}}{{else}}–{{end}}</strong><span>Good ÷ target</span></div>
+<div class="stat"><strong>{{$t.Good}} / {{$t.Target}}</strong><span>Good / target</span></div>
+<div class="stat"><strong>{{pct $t.ScrapPct}}</strong><span>Scrap ÷ (good + scrap)</span></div>
+<div class="stat"><strong>{{.D.R.Missed}}</strong><span>Missed pieces, {{.D.R.Unexplained}} without a reason</span></div>
+</div>
+<h2>By line</h2>{{template "groups" .D.R.Lines}}
+<h2>By product</h2>{{template "groups" .D.R.Products}}
+<div class="grid two">
+<section class="card"><h2>Percent of target by day</h2>{{bars .D.Days}}</section>
+<section class="card"><h2>Missed pieces by reason</h2>{{bars .D.Losses}}</section></div>
+<p class="hint">A shift belongs to the day on which it started. Missed pieces are added up hour by hour, so they can be more than the difference of the whole shift.</p>
+{{end}}

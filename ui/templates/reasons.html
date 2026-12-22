@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="page-head"><h1>Loss reasons</h1><a class="button" href="/reasons/new">Add reason</a></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Code</th><th>Name</th><th>State</th><th></th></tr></thead>
+<tbody>{{range .D}}<tr><td>{{.Code}}</td><td>{{.Name}}</td><td>{{if .Active}}{{badge "good" "Active"}}{{else}}{{badge "muted" "Not active"}}{{end}}</td><td><a href="/reasons/{{.ID}}/edit">Edit</a></td></tr>
+{{else}}<tr><td colspan="4" class="empty">No reasons yet. Start with a short list, for example breakdown, material missing, quality, people missing, long changeover.</td></tr>{{end}}</tbody></table></div>
+{{end}}

@@ -1,0 +1,20 @@
+{{define "content"}}
+<h1>Open a shift</h1>
+{{if not .D.Lines}}<p class="flash">Add a line first.</p>{{else if not .D.Products}}<p class="flash">Add a product with its planned time first.</p>{{end}}
+<form method="post">{{csrf $}}{{formerror .D.F}}
+<section class="card"><h2>Line and time</h2><div class="form-grid">
+{{choose .D.F "line_id" "Line" .D.Lines "required"}}
+{{choose .D.F "plan_id" "Shift plan" .D.Plans}}
+{{input .D.F "day" "Day on which the shift starts" "date"}}</div>
+<details{{if .D.F.Get "start"}} open{{end}}><summary>No plan: use own times</summary><div class="form-grid">
+{{input .D.F "name" "Name" "text" "maxlength=40"}}{{input .D.F "start" "Start" "datetime-local"}}{{input .D.F "end" "End" "datetime-local"}}</div></details>
+<p class="hint">You can also enter a shift that is already over, for example from a paper record.</p></section>
+<section class="card"><h2>First product</h2><div class="form-grid">
+{{choose .D.F "product_id" "Product" .D.Products "required"}}
+{{input .D.F "order" "Order" "text" "maxlength=40"}}
+{{input .D.F "quantity" "Order quantity (good pieces)" "number" "min=1"}}
+{{input .D.F "setup" "Planned changeover at the start, minutes" "number" "min=0" "max=480"}}</div></section>
+<section class="card"><h2>Crew</h2><div class="form-grid">{{input .D.F "leader" "Leader" "text" "maxlength=60"}}{{input .D.F "crew" "People" "number" "min=0"}}</div></section>
+<div class="actions"><button type="submit">Open shift</button><a class="button ghost" href="/shifts">Cancel</a></div>
+</form>
+{{end}}
